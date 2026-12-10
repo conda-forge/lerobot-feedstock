@@ -1,6 +1,6 @@
 context:
-  version: "0.7.0"
-  build_number: 2
+  version: "0.7.1"
+  build_number: 0
   # patch_py311_compat.patch backports PEP 695 syntax and itertools.batched
   # so that the package remains usable with Python 3.11.
   python_min: "3.11"
@@ -28,7 +28,7 @@ recipe:
 
 source:
   - url: https://github.com/huggingface/lerobot/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: f1f3749ba9cf24f5e6ff0df71be4f267ac5193b09b0eb1a7ebb27301c5597588
+    sha256: 38260bcaa30078a73ef690f960a79269a3f07b57c803a73c4e1ded5b3234ceb8
     patches:
       - patch_pypi_deps_metadata.patch
       - patch_py311_compat.patch
