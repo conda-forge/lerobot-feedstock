@@ -1,6 +1,6 @@
 context:
-  version: "0.7.0"
-  build_number: 2
+  version: "0.7.1"
+  build_number: 0
   # patch_py311_compat.patch backports PEP 695 syntax and itertools.batched
   # so that the package remains usable with Python 3.11.
   python_min: "3.11"
@@ -28,7 +28,7 @@ recipe:
 
 source:
   - url: https://github.com/huggingface/lerobot/archive/refs/tags/v${{ version }}.tar.gz
-    sha256: f1f3749ba9cf24f5e6ff0df71be4f267ac5193b09b0eb1a7ebb27301c5597588
+    sha256: 38260bcaa30078a73ef690f960a79269a3f07b57c803a73c4e1ded5b3234ceb8
     patches:
       - patch_pypi_deps_metadata.patch
       - patch_py311_compat.patch
@@ -81,6 +81,7 @@ outputs:
           - lerobot-annotate = lerobot.scripts.lerobot_annotate:main
           - lerobot-rollout = lerobot.scripts.lerobot_rollout:main
           - lerobot-policy-server = lerobot.scripts.lerobot_policy_server:main
+          - lerobot-score = lerobot.scripts.lerobot_score:main
 
     requirements:
       host:
@@ -98,9 +99,9 @@ outputs:
         # API is used by lerobot itself.
         - numpy >=1.26.0
         - einops >=0.8.0,<0.9.0
-        - py-opencv >=4.9.0
+        - py-opencv >=4.10.0
         - pillow >=10.0.0,<14.0.0
-        - requests >=2.32.0,<3.0.0
+        - requests >=2.32.5,<3.0.0
         - safetensors >=0.4.3,<1.0.0
         - tqdm >=4.66.0,<5.0.0
         - packaging >=24.2,<27.0
@@ -163,8 +164,10 @@ outputs:
         - ${{ pin_subpackage('lerobot-lingbot-va', exact=True) }}
         - ${{ pin_subpackage('lerobot-lingbot-vla-v2', exact=True) }}
         - ${{ pin_subpackage('lerobot-g05', exact=True) }}
+        - ${{ pin_subpackage('lerobot-nat-vla', exact=True) }}
         - ${{ pin_subpackage('lerobot-lawam', exact=True) }}
         - ${{ pin_subpackage('lerobot-cosmos3', exact=True) }}
+        - ${{ pin_subpackage('lerobot-praxis', exact=True) }}
         - ${{ pin_subpackage('lerobot-remote', exact=True) }}
         - ${{ pin_subpackage('lerobot-dev', exact=True) }}
         - ${{ pin_subpackage('lerobot-test', exact=True) }}
@@ -231,7 +234,7 @@ outputs:
       run:
         - python >=${{ python_min }}
         - ${{ pin_subpackage('lerobot', exact=True) }}
-        - pygame >=2.5.1,<2.7.0
+        - pygame-ce >=2.5.8,<2.6.0
     tests:
       - script:
           - echo "tested in lerobot-tests"
@@ -342,7 +345,7 @@ outputs:
         - python >=${{ python_min }}
         - ${{ pin_subpackage('lerobot', exact=True) }}
         - datasets >=4.8.0,<6.0.0
-        - pandas >=2.0.0,<3.0.0
+        - pandas >=2.2.3,<3.2.0
         - pyarrow >=21.0.0,<30.0.0
         - ${{ pin_subpackage('lerobot-av-dep', exact=True) }}
         - torchcodec >=0.3.0
@@ -391,8 +394,7 @@ outputs:
       run:
         - python >=${{ python_min }}
         - ${{ pin_subpackage('lerobot', exact=True) }}
-        - rerun-sdk >=0.24.0,<0.34.0
-        - ipykernel <7.0.0
+        - rerun-sdk >=0.38.1,<0.46.0
     tests:
       - script:
           - echo "tested in lerobot-tests"
@@ -570,6 +572,7 @@ outputs:
         - ${{ pin_subpackage('lerobot', exact=True) }}
         - ${{ pin_subpackage('lerobot-dataset', exact=True) }}
         - gym-pusht >=0.1.8,<0.2.0
+        - ${{ pin_subpackage('lerobot-pygame-dep', exact=True) }}
     tests:
       - script:
           - echo "tested in lerobot-tests"
@@ -597,7 +600,7 @@ outputs:
         - python >=${{ python_min }}
         - ${{ pin_subpackage('lerobot', exact=True) }}
         - ${{ pin_subpackage('lerobot-dataset', exact=True) }}
-        - lancedb >=0.37.1,<0.40.0
+        - lancedb >=0.37.1,<1.0.0
     tests:
       - python:
           imports:
@@ -776,7 +779,7 @@ outputs:
       run:
         - python >=${{ python_min }}
         - ${{ pin_subpackage('lerobot', exact=True) }}
-        - deepdiff >=7.0.1,<9.0.0
+        - deepdiff >=7.0.1,<10.0.0
     tests:
       - python:
           imports:
@@ -1022,7 +1025,7 @@ outputs:
         - ${{ pin_subpackage('lerobot', exact=True) }}
         - ${{ pin_subpackage('lerobot-transformers-dep', exact=True) }}
         - pydantic >=2.0.0,<3.0.0
-        - faker >=33.0.0,<35.0.0
+        - faker >=33.0.0,<41.0.0
         - ${{ pin_subpackage('lerobot-matplotlib-dep', exact=True) }}
         - ${{ pin_subpackage('lerobot-qwen-vl-utils-dep', exact=True) }}
     tests:
@@ -1252,6 +1255,22 @@ outputs:
           python_version: ${{ python_min }}.*
 
   - package:
+      name: lerobot-nat-vla
+    requirements:
+      host:
+        - python ${{ python_min }}.*
+      run:
+        - python >=${{ python_min }}
+        - ${{ pin_subpackage('lerobot', exact=True) }}
+        - ${{ pin_subpackage('lerobot-transformers-dep', exact=True) }}
+    tests:
+      - python:
+          imports:
+            - lerobot
+          pip_check: false
+          python_version: ${{ python_min }}.*
+
+  - package:
       name: lerobot-lawam
     requirements:
       host:
@@ -1278,6 +1297,22 @@ outputs:
         - ${{ pin_subpackage('lerobot', exact=True) }}
         - ${{ pin_subpackage('lerobot-transformers-dep', exact=True) }}
         - ${{ pin_subpackage('lerobot-diffusers-dep', exact=True) }}
+    tests:
+      - python:
+          imports:
+            - lerobot
+          pip_check: false
+          python_version: ${{ python_min }}.*
+
+  - package:
+      name: lerobot-praxis
+    requirements:
+      host:
+        - python ${{ python_min }}.*
+      run:
+        - python >=${{ python_min }}
+        - ${{ pin_subpackage('lerobot', exact=True) }}
+        - ${{ pin_subpackage('lerobot-transformers-dep', exact=True) }}
     tests:
       - python:
           imports:
@@ -1322,7 +1357,7 @@ outputs:
         - ${{ pin_subpackage('lerobot', exact=True) }}
         - ${{ pin_subpackage('lerobot-dataset', exact=True) }}
         - ${{ pin_subpackage('lerobot-transformers-dep', exact=True) }}
-        - openai >=1.40,<2.0
+        - openai >=1.40,<4.0
     tests:
       - python:
           imports:
@@ -1361,7 +1396,7 @@ outputs:
         - python >=${{ python_min }}
         - ${{ pin_subpackage('lerobot', exact=True) }}
         - jupyter >=1.0.0,<2.0.0
-        - ipykernel >=6.0.0,<7.0.0
+        - ipykernel >=6.0.0,<8.0.0
     tests:
       - python:
           imports:
@@ -1398,8 +1433,8 @@ outputs:
       run:
         - python >=${{ python_min }}
         - ${{ pin_subpackage('lerobot', exact=True) }}
-        - scikit-image >=0.23.2,<0.26.0
-        - pandas >=2.2.2,<2.4.0
+        - scikit-image >=0.23.2,<0.27.0
+        - pandas >=2.2.3,<3.2.0
     tests:
       - python:
           imports:
