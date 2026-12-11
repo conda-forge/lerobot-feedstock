@@ -1,8 +1,8 @@
 diff --git a/pyproject.toml b/pyproject.toml
-index d9a2db7..d962c79 100644
+index 563917d..1d5e4b5 100644
 --- a/pyproject.toml
 +++ b/pyproject.toml
-@@ -29,7 +29,7 @@ version = "0.7.0"
+@@ -29,7 +29,7 @@ version = "0.7.1"
  description = "🤗 LeRobot: State-of-the-art Machine Learning for Real-World Robotics in Pytorch"
  dynamic = ["readme"]
  license = { text = "Apache-2.0" }
@@ -16,7 +16,7 @@ index d9a2db7..d962c79 100644
      "filelock>=4.2.1,<5.0.0",
      "fsspec>=2023.5.0,<2027.0.0",
 +    "more-itertools>=10.0.0; python_version < '3.12'",
-     "requests>=2.32.0,<3.0.0",
+     "requests>=2.32.5,<3.0.0",
  
      # Environments
 diff --git a/src/lerobot/datasets/aggregate.py b/src/lerobot/datasets/aggregate.py
@@ -84,7 +84,7 @@ index fb6cd16..4e2f4c4 100644
  
  def safe_stop_image_writer(func):
 diff --git a/src/lerobot/datasets/lance_backend.py b/src/lerobot/datasets/lance_backend.py
-index ce7b535..d4e2475 100644
+index f3c9243..0dabef0 100644
 --- a/src/lerobot/datasets/lance_backend.py
 +++ b/src/lerobot/datasets/lance_backend.py
 @@ -34,9 +34,13 @@ from collections import OrderedDict, defaultdict
@@ -146,7 +146,7 @@ index c1f1ba4..a53f5e5 100644
  logger = logging.getLogger(__name__)
  
 diff --git a/src/lerobot/policies/wall_oss_05/modeling_wall_oss_05.py b/src/lerobot/policies/wall_oss_05/modeling_wall_oss_05.py
-index 9652b74..ae0a25c 100644
+index 5b1196e..e04960f 100644
 --- a/src/lerobot/policies/wall_oss_05/modeling_wall_oss_05.py
 +++ b/src/lerobot/policies/wall_oss_05/modeling_wall_oss_05.py
 @@ -19,7 +19,7 @@ from __future__ import annotations
@@ -158,7 +158,7 @@ index 9652b74..ae0a25c 100644
  
  import torch
  import torch.nn.functional as functional
-@@ -66,7 +66,7 @@ class WallOSS05Output:
+@@ -68,7 +68,7 @@ class WallOSS05Output:
      text_loss: Tensor | None = None
  
  
@@ -168,10 +168,10 @@ index 9652b74..ae0a25c 100644
  
  class WallOSS05RMSNorm(nn.Module):
 diff --git a/src/lerobot/processor/pipeline.py b/src/lerobot/processor/pipeline.py
-index 37ea6e0..719f012 100644
+index 6cfd0c1..e46e638 100644
 --- a/src/lerobot/processor/pipeline.py
 +++ b/src/lerobot/processor/pipeline.py
-@@ -38,7 +38,7 @@ from collections.abc import Callable, Iterable, Sequence
+@@ -40,7 +40,7 @@ from collections.abc import Callable, Iterable, Sequence
  from copy import deepcopy
  from dataclasses import dataclass, field
  from pathlib import Path
@@ -180,7 +180,7 @@ index 37ea6e0..719f012 100644
  
  import torch
  from huggingface_hub import hf_hub_download, snapshot_download
-@@ -61,6 +61,8 @@ from .converters import batch_to_transition, create_transition, transition_to_ba
+@@ -70,6 +70,8 @@ _TRUST_REMOTE_CODE_HINT = (
  # Generic type variables for pipeline input and output.
  TInput = TypeVar("TInput")
  TOutput = TypeVar("TOutput")
@@ -189,7 +189,7 @@ index 37ea6e0..719f012 100644
  
  
  class ProcessorStepRegistry:
-@@ -75,7 +77,7 @@ class ProcessorStepRegistry:
+@@ -84,7 +86,7 @@ class ProcessorStepRegistry:
      _registry: dict[str, type[ProcessorStep]] = {}
  
      @classmethod
@@ -198,7 +198,7 @@ index 37ea6e0..719f012 100644
          """A class decorator to register a ProcessorStep.
  
          Args:
-@@ -263,7 +265,7 @@ class ProcessorMigrationError(Exception):
+@@ -272,7 +274,7 @@ class ProcessorMigrationError(Exception):
          )
  
  
@@ -207,7 +207,7 @@ index 37ea6e0..719f012 100644
      """Return a transition component, raising if a processor step dropped it (set it to `None`)."""
      if component is None:
          raise ValueError(f"A processor step dropped the {name} from the transition.")
-@@ -271,7 +273,7 @@ def _require_component[T](component: T | None, name: str) -> T:
+@@ -280,7 +282,7 @@ def _require_component[T](component: T | None, name: str) -> T:
  
  
  @dataclass
@@ -216,6 +216,31 @@ index 37ea6e0..719f012 100644
      """A sequential pipeline for processing data, integrated with the Hugging Face Hub.
  
      This class chains together multiple `ProcessorStep` instances to form a complete
+diff --git a/src/lerobot/processor/rename_processor.py b/src/lerobot/processor/rename_processor.py
+index 6baa024..d35aa6d 100644
+--- a/src/lerobot/processor/rename_processor.py
++++ b/src/lerobot/processor/rename_processor.py
+@@ -16,7 +16,7 @@
+ from collections.abc import Mapping
+ from copy import deepcopy
+ from dataclasses import dataclass, field
+-from typing import Any
++from typing import Any, TypeVar
+ 
+ from lerobot.configs import PipelineFeatureType, PolicyFeature
+ 
+@@ -105,7 +105,10 @@ def rename_batch_keys(batch: dict[str, Any], rename_map: dict[str, str] | None)
+     return rename_keys(batch, rename_map)
+ 
+ 
+-def rename_keys[V](mapping: Mapping[str, V], rename_map: dict[str, str] | None) -> dict[str, V]:
++V = TypeVar("V")
++
++
++def rename_keys(mapping: Mapping[str, V], rename_map: dict[str, str] | None) -> dict[str, V]:
+     """Rename the keys of `mapping` (and their temporal padding keys) with `rename_map`.
+ 
+     Raises:
 diff --git a/src/lerobot/rewards/sarm/sarm_utils.py b/src/lerobot/rewards/sarm/sarm_utils.py
 index 323fb9d..21816cb 100644
 --- a/src/lerobot/rewards/sarm/sarm_utils.py
@@ -240,7 +265,7 @@ index 323fb9d..21816cb 100644
  
  def find_stage_and_tau(
 diff --git a/src/lerobot/robots/sim_robot/config_sim_robot.py b/src/lerobot/robots/sim_robot/config_sim_robot.py
-index 5352dcc..a22fb89 100644
+index c2dbc6c..46449b3 100644
 --- a/src/lerobot/robots/sim_robot/config_sim_robot.py
 +++ b/src/lerobot/robots/sim_robot/config_sim_robot.py
 @@ -13,7 +13,7 @@
@@ -283,36 +308,6 @@ index 6d48f75..3fa1339 100644
  
  
  def _constant_integer_value(values: IntegerArray) -> int | None:
-diff --git a/src/lerobot/transport/zenoh.py b/src/lerobot/transport/zenoh.py
-index be6c1b6..42b431c 100644
---- a/src/lerobot/transport/zenoh.py
-+++ b/src/lerobot/transport/zenoh.py
-@@ -27,13 +27,15 @@ from collections.abc import Callable
- from contextlib import suppress
- from dataclasses import dataclass, field
- from queue import Empty, Full, Queue
--from typing import TYPE_CHECKING, Any, Literal, cast
-+from typing import TYPE_CHECKING, Any, Generic, Literal, TypeVar, cast
- 
- from lerobot.utils.import_utils import _zenoh_available, require_package
- 
- if TYPE_CHECKING or _zenoh_available:
-     import zenoh
- 
-+T = TypeVar("T")
-+
- 
- class TransportError(RuntimeError):
-     """A transport operation failed validation or could not complete successfully."""
-@@ -103,7 +105,7 @@ def _payload(value: bytes, maximum: int) -> None:
-         raise TransportError("Payload is not bytes or exceeds transport limit")
- 
- 
--class BoundedSubscriber[T]:
-+class BoundedSubscriber(Generic[T]):
-     """Bounded callback-to-consumer FIFO; full queues drop incoming values.
- 
-     Consumers must inspect ``dropped`` and ``oversized``. The transport owns declared
 diff --git a/src/lerobot/utils/io_utils.py b/src/lerobot/utils/io_utils.py
 index 2e4dd87..0fa0cf1 100644
 --- a/src/lerobot/utils/io_utils.py
