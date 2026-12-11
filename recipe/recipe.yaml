@@ -234,7 +234,7 @@ outputs:
       run:
         - python >=${{ python_min }}
         - ${{ pin_subpackage('lerobot', exact=True) }}
-        - pygame >=2.5.1,<2.7.0
+        - pygame-ce >=2.5.8,<2.6.0
     tests:
       - script:
           - echo "tested in lerobot-tests"

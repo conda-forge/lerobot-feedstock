@@ -65,10 +65,6 @@ For these reasons, we may patch the upstream `pypi` dependencies metadata of `le
 
 * `pypi` restricts `decord` to x86 because of wheel availability (`D3`). conda-forge builds `decord` for Linux and macOS on all architectures, so `lerobot-groot` (a `noarch` output without platform selectors) requires it unconditionally; the architecture marker is also removed from the patched Python metadata. `decord` is not packaged for Windows, so `lerobot-groot` and `lerobot-all` cannot be installed there.
 
-### `lerobot[pygame-dep]`
-
-* `pypi` switches `pygame-dep` to `pygame-ce>=2.5.8,<2.6.0` and relies on `[tool.uv] exclude-dependencies = ["pygame"]` so older `gym-pusht` releases do not co-install `pygame`. On conda-forge, `pygame-ce` declares `run_constraints: pygame <0`, while `gym-pusht` still depends on `pygame>=2.5.2,<2.7.0`, which would make `lerobot-pusht` and `lerobot-all` unsolvable. Until `gym-pusht` migrates to `pygame-ce`, `lerobot-pygame-dep` keeps `pygame>=2.5.1,<2.7.0`, and `patch_pypi_deps_metadata.patch` restores `pygame>=2.5.1,<2.7.0` in `pyproject.toml` and allows `pygame` in `lerobot.utils.import_utils` and `lerobot.teleoperators.gamepad.gamepad_utils`.
-
 ### `lerobot[viz]`
 
 * `pypi` requires `foxglove-sdk >=0.25.1,<0.33.0`, which is not available on conda-forge, so it is removed. `lerobot-viz` supplies Rerun visualization; Foxglove functionality is unavailable through this output.
