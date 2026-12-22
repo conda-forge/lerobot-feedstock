@@ -5,7 +5,7 @@
 
 [workspace]
 name = "lerobot-feedstock"
-version = "2026.11.6"  # conda-smithy version used to generate this file
+version = "2026.12.22"  # conda-smithy version used to generate this file
 description = "Pixi configuration for conda-forge/lerobot-feedstock"
 authors = ["@conda-forge/lerobot"]
 channels = ["conda-forge"]
@@ -27,10 +27,10 @@ cmd = "pixi exec --list='^conda-smithy$' conda-smithy lint --conda-forge recipe"
 description = "Lint the feedstock recipe"
 
 [feature.build.dependencies]
-conda-build = "*"
-conda-forge-ci-setup = "*"
+conda-build = ">=26.3"
+conda-forge-ci-setup = "4.*"
 python = "3.14.*"
-rattler-build = "<0.58.0"
+rattler-build = "*"
 
 [feature.build.tasks.inspect-all]
 cmd = "inspect_artifacts --all-packages"
